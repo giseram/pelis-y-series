@@ -40,9 +40,6 @@
       <p class="sub" id="sub"></p>
     </div>
     <span class="sync" id="sync" aria-live="polite"></span>
-    <button class="icon" id="btnAjustes" aria-label="Ajustes">
-      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
-    </button>
   </div>
 </header>
 
@@ -51,12 +48,13 @@
 <main class="wrap">
   <section id="vHome">
     <img class="mascota" src="mascota-guino.jpg" alt="" width="120" height="120">
-    <p class="hola">¿Qué hacemos hoy?</p>
+    <h1 class="hola">¿Qué hacemos hoy?</h1>
     <nav class="menu" aria-label="Secciones">
       <a class="op principal" href="#descubrir"><span class="op-t">Descubrir</span><span class="op-d">Qué ver según lo que les gusta</span></a>
       <a class="op" href="#lista"><span class="op-t">Nuestra lista</span><span class="op-d">Lo que tienen por ver y lo que ya vieron</span></a>
       <button type="button" class="op" id="btnAlta"><span class="op-t">Agregar</span><span class="op-d">Sumar una peli o serie</span></button>
     </nav>
+    <button type="button" class="link ajustes-link" data-open="ajustes">Ajustes</button>
   </section>
 
   <section id="vListas" hidden>
@@ -71,9 +69,9 @@
     <div class="filtros">
       <input id="q" type="search" placeholder="Buscar en la lista" aria-label="Buscar en la lista">
       <div class="seg" id="fTipo" role="group" aria-label="Tipo">
-        <button type="button" data-tipo="">Todas</button>
-        <button type="button" data-tipo="Película">Películas</button>
-        <button type="button" data-tipo="Serie">Series</button>
+        <button type="button" data-tipo="">Todas <span class="badge">0</span></button>
+        <button type="button" data-tipo="Película">Películas <span class="badge">0</span></button>
+        <button type="button" data-tipo="Serie">Series <span class="badge">0</span></button>
       </div>
       <select id="fGenero" aria-label="Género"><option value="">Todos los géneros</option></select>
       <select id="fOrden" aria-label="Ordenar">

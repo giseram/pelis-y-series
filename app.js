@@ -281,11 +281,12 @@ function filtered() {
     .sort(by[F.orden] || by.recientes);
 }
 function render() {
-  $('#sub').textContent = `de ${nameA()} y ${nameB()}`;
   $('#nPorVer').textContent = items.filter(i => i.estado === 'por ver').length;
   $('#nVistas').textContent = items.filter(i => i.estado === 'visto').length;
   $('#btnAzar').hidden = F.estado === 'visto';
   $$('#fTipo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.tipo === (F.tipo || '')));
+  // Cuántas hay en esta lista (por ver o vistas) de cada tipo, en el globito de cada botón.
+  $$('#fTipo button').forEach(b => { b.querySelector('.badge').textContent = items.filter(i => i.estado === F.estado && (!b.dataset.tipo || i.tipo === b.dataset.tipo)).length; });
   $('#fOrden').value = F.orden;
   $('#q').hidden = F.estado === 'visto';
   const usados = [...new Set(items.flatMap(gens))].sort((a, b) => a.localeCompare(b, 'es'));
@@ -553,7 +554,7 @@ async function cargarTop() {
     if (omdbKey()) ponerImdb(res, mt, ul, () => seq === dSeq);
   } catch (e) { if (seq === dSeq) nota.textContent = e.message; }
 }
-$('#dTipo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.tipo = b.dataset.tipo; store.set('pys.descubrir', D); renderDescubrir(); });
+$('#dTipo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.tipo = b.dataset.tipo; store.set('pys.descubrir', D); $('#titulo').textContent = tituloDe('descubrir'); renderDescubrir(); });
 $('#dDecada').addEventListener('change', e => { D.decada = e.target.value; store.set('pys.descubrir', D); renderDescubrir(); });
 $('#dGeneros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.genero = b.dataset.g; store.set('pys.descubrir', D); renderDescubrir(); });
 const alAgregar = async e => {
@@ -602,6 +603,10 @@ $('#fTipo').addEventListener('click', e => { const b = e.target.closest('button'
 for (const [id, k] of [['fGenero', 'genero'], ['fOrden', 'orden']]) $('#' + id).addEventListener('change', e => { F[k] = e.target.value; store.set('pys.filtros', F); render(); });
 /* ---------- Pantallas: PIN, inicio y secciones ---------- */
 const TITULOS = { home: 'Pelis y series', listas: 'Nuestra lista', porver: 'Por ver', vistas: 'Vistas', descubrir: 'Descubrir' };
+// En Descubrir el título dice qué se está mirando: pelis o series.
+// Subtítulo bajo el título de la barra, solo en las páginas que lo tienen.
+const SUBTITULOS = { porver: 'Mirá lo que falta por ver', vistas: 'Mirá todas las que vimos' };
+const tituloDe = view => view === 'descubrir' ? (D.tipo === 'Serie' ? 'Descubrir series' : 'Descubrir pelis') : TITULOS[view];
 // A dónde lleva la flecha de volver desde cada página.
 const PADRE = { listas: 'home', porver: 'listas', vistas: 'listas', descubrir: 'home' };
 const HASH = { home: '', listas: 'lista', porver: 'porver', vistas: 'vistas', descubrir: 'descubrir' };
@@ -617,10 +622,11 @@ function ir() {
   $('#vHome').hidden = view !== 'home'; $('#vListas').hidden = view !== 'listas';
   $('#vLista').hidden = view !== 'porver' && view !== 'vistas'; $('#vDescubrir').hidden = view !== 'descubrir';
   $('#btnVolver').hidden = view === 'home';
+  $('.top').hidden = view === 'home'; document.body.classList.toggle('sin-barra', view === 'home');
   $('#btnVolver').setAttribute('aria-label', view === 'porver' || view === 'vistas' ? 'Volver a Nuestra lista' : 'Volver al inicio');
-  $('#titulo').textContent = TITULOS[view];
+  $('#titulo').textContent = tituloDe(view);
   $('.top').classList.toggle('seccion', view !== 'home');
-  $('#sub').hidden = view !== 'home';
+  $('#sub').textContent = SUBTITULOS[view] || ''; $('#sub').hidden = !SUBTITULOS[view];
   if (view === 'descubrir') renderDescubrir();
   scrollTo(0, 0);
 }
@@ -667,7 +673,6 @@ $('#pinForm').addEventListener('submit', async e => {
 });
 $('#btnSalir').addEventListener('click', () => { $('#ajustes').close(); salir(); });
 $('#btnAlta').addEventListener('click', openAlta);
-$('#btnAjustes').addEventListener('click', () => openAjustes());
 document.addEventListener('click', e => {
   if (e.target.closest('[data-close]')) e.target.closest('dialog')?.close();
   const o = e.target.closest('[data-open="ajustes"]'); if (o) openAjustes();
