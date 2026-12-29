@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pelis y series</title>
+<meta name="claude:search" content="App web para que una pareja anote las películas y series que ve, marque qué vio y qué le falta, y les ponga un puntaje del 1 al 10 cada uno. Tiene filtros por tipo y género, una sección para descubrir títulos mejor puntuados por categoría y un botón que elige al azar qué ver. Diseño de colores plenos (azul, naranja, amarillo y negro) con píldoras y letra gruesa, pensado para el celular. Parecida a una lista de seguimiento tipo Letterboxd o TV Time.">
+<meta name="theme-color" content="#1f3cff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pelis y series">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="pantallaPin" class="pantalla-pin" hidden>
+  <form id="pinForm" class="pin-box" autocomplete="off">
+    <img class="mascota" id="pinMascota" src="mascota-saluda.jpg" alt="" width="160" height="160">
+    <h1 class="marca">Pelis y series</h1>
+    <p class="sub" id="pinSub">de Gise y Leo</p>
+    <label for="pin">Ingresá el PIN</label>
+    <input id="pin" type="password" inputmode="numeric" autocomplete="off" enterkeyhint="go">
+    <p class="pin-error" id="pinError" role="alert"></p>
+    <button class="primary" id="pinBtn">Entrar</button>
+    <p class="nota" id="pinNota" hidden>Vista previa: escribí cualquier número para entrar.</p>
+  </form>
+</div>
+
+<div id="app" hidden>
+<header class="top">
+  <div class="wrap row">
+    <button class="icon" id="btnVolver" aria-label="Volver al inicio" hidden>
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <div>
+      <h1 id="titulo">Pelis y series</h1>
+      <p class="sub" id="sub"></p>
+    </div>
+    <span class="sync" id="sync" aria-live="polite"></span>
+    <button class="icon" id="btnAjustes" aria-label="Ajustes">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>
+    </button>
+  </div>
+</header>
+
+<p class="demo wrap" id="demo" hidden>Estás viendo datos de ejemplo. Conectá tu planilla en <button class="link" data-open="ajustes">Ajustes</button>.</p>
+
+<main class="wrap">
+  <section id="vHome">
+    <img class="mascota" src="mascota-guino.jpg" alt="" width="120" height="120">
+    <p class="hola">¿Qué hacemos hoy?</p>
+    <nav class="menu" aria-label="Secciones">
+      <a class="op principal" href="#descubrir"><span class="op-t">Descubrir</span><span class="op-d">Qué ver según lo que les gusta</span></a>
+      <a class="op" href="#lista"><span class="op-t">Nuestra lista</span><span class="op-d">Lo que tienen por ver y lo que ya vieron</span></a>
+      <button type="button" class="op" id="btnAlta"><span class="op-t">Agregar</span><span class="op-d">Sumar una peli o serie</span></button>
+    </nav>
+  </section>
+
+  <section id="vListas" hidden>
+    <nav class="menu listas" aria-label="Nuestra lista">
+      <a class="op principal" href="#porver"><span class="op-n" id="nPorVer">0</span><span class="op-t">Por ver</span><span class="op-d">Lo que tienen pendiente</span></a>
+      <a class="op" href="#vistas"><span class="op-n" id="nVistas">0</span><span class="op-t">Vistas</span><span class="op-d">Lo que ya vieron y puntuaron</span></a>
+    </nav>
+  </section>
+
+  <section id="vLista" hidden>
+
+    <div class="filtros">
+      <input id="q" type="search" placeholder="Buscar en la lista" aria-label="Buscar en la lista">
+      <div class="seg" id="fTipo" role="group" aria-label="Tipo">
+        <button type="button" data-tipo="">Todas</button>
+        <button type="button" data-tipo="Película">Películas</button>
+        <button type="button" data-tipo="Serie">Series</button>
+      </div>
+      <select id="fGenero" aria-label="Género"><option value="">Todos los géneros</option></select>
+      <select id="fOrden" aria-label="Ordenar">
+        <option value="recientes">Más recientes</option>
+        <option value="puntaje">Mejor puntaje nuestro</option>
+        <option value="imdb">Mejor puntaje IMDb</option>
+        <option value="anio">Año</option>
+        <option value="titulo">Título</option>
+      </select>
+    </div>
+
+    <button class="azar" id="btnAzar">Elegí qué vemos hoy</button>
+
+    <ul class="lista" id="lista"></ul>
+    <p class="vacio" id="vacio" hidden></p>
+  </section>
+
+  <section id="vDescubrir" hidden>
+    <img class="mascota chica" src="mascota-pochoclos.jpg" alt="" width="96" height="96">
+    <div class="seg" id="dTipo" role="group" aria-label="Tipo">
+      <button data-tipo="Película" aria-pressed="true">Películas</button>
+      <button data-tipo="Serie" aria-pressed="false">Series</button>
+    </div>
+    <h2 class="h">Para ustedes</h2>
+    <p class="nota" id="dRecNota"></p>
+    <ul class="lista" id="dRec"></ul>
+
+    <h2 class="h">Por género</h2>
+    <div class="filtros">
+      <select id="dDecada" aria-label="Época">
+        <option value="">Cualquier época</option>
+        <option value="2020">Desde 2020</option>
+        <option value="2010">2010 a 2019</option>
+        <option value="2000">2000 a 2009</option>
+        <option value="1900">Antes de 2000</option>
+      </select>
+    </div>
+    <div class="chips" id="dGeneros" role="group" aria-label="Género"></div>
+    <p class="nota" id="dGustos"></p>
+
+    <h3 class="h3" id="dTopTit">Mejor puntuadas para ver</h3>
+    <p class="nota" id="dNota"></p>
+    <ul class="lista" id="dTop"></ul>
+
+    <h3 class="h3" id="dMineTit">Las que más les gustaron</h3>
+    <ul class="lista" id="dMine"></ul>
+  </section>
+</main>
+
+</div>
+
+<p class="vh" id="aviso" role="status"></p>
+<div class="toast" id="toast" aria-hidden="true" hidden><img id="toastImg" src="mascota-festeja.jpg" alt="" width="40" height="40" hidden><span id="toastTxt"></span></div>
+
+<dialog id="ficha" aria-label="Ficha">
+  <form method="dialog" class="sheet" id="fichaForm">
+    <button class="x" value="cancel" aria-label="Cerrar">×</button>
+    <div id="fichaBody"></div>
+    <div class="acciones">
+      <button type="button" class="ghost danger" id="btnBorrar">Borrar</button>
+      <button type="button" class="primary" id="btnGuardar">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="alta" aria-label="Agregar">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Cerrar">×</button>
+    <h2>Agregar</h2>
+    <div class="seg" id="altaEstado" role="group" aria-label="Agregar como">
+      <button data-estado="por ver" aria-pressed="true">Para ver</button>
+      <button data-estado="visto" aria-pressed="false">Ya la vimos</button>
+    </div>
+    <input id="q2" type="search" placeholder="Buscá una peli o serie" aria-label="Buscar película o serie" autocomplete="off">
+    <p class="nota" id="altaNota"></p>
+    <ul class="res" id="res"></ul>
+    <details id="manual">
+      <summary>Agregar a mano</summary>
+      <form id="manualForm" class="manual">
+        <label>Título<input id="mTitulo" required></label>
+        <div class="dos">
+          <label>Tipo<select id="mTipo"><option>Película</option><option>Serie</option></select></label>
+          <label>Año<input id="mAnio" inputmode="numeric" maxlength="4"></label>
+        </div>
+        <fieldset><legend>Géneros</legend><div class="chips" id="mGeneros"></div></fieldset>
+        <button class="primary">Agregar</button>
+      </form>
+    </details>
+  </div>
+</dialog>
+
+<dialog id="azar" aria-label="Al azar">
+  <div class="sheet">
+    <button class="x" data-close aria-label="Cerrar">×</button>
+    <p class="nota" id="azarNota"></p>
+    <div id="azarBody"></div>
+    <div class="acciones">
+      <button class="ghost" id="btnOtra">Otra</button>
+      <button class="primary" id="btnVerFicha">Ver ficha</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="ajustes" aria-label="Ajustes">
+  <form class="sheet" id="ajustesForm">
+    <button type="button" class="x" data-close aria-label="Cerrar">×</button>
+    <h2>Ajustes</h2>
+    <p class="nota" id="ajustesNota"></p>
+    <label>URL del Apps Script<input id="aUrl" type="url" placeholder="https://script.google.com/macros/s/…/exec"></label>
+    <div class="dos">
+      <label>Nombre 1<input id="aA" placeholder="Gise"></label>
+      <label>Nombre 2<input id="aB" placeholder="Leo"></label>
+    </div>
+    <details>
+      <summary>Claves de búsqueda (opcional)</summary>
+      <p class="nota">Si ya están en el Apps Script, dejalas vacías.</p>
+      <label>Clave de TMDB<input id="aTmdb" type="password" autocomplete="off"></label>
+      <label>Clave de OMDb<input id="aOmdb" type="password" autocomplete="off"></label>
+    </details>
+    <div class="acciones">
+      <button type="button" class="ghost" id="btnDemo">Usar ejemplo</button>
+      <button class="primary">Guardar</button>
+    </div>
+    <button type="button" class="link salir" id="btnSalir">Salir (pide el PIN de nuevo)</button>
+  </form>
+</dialog>
+
+<script src="config.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
