@@ -69,19 +69,21 @@ h1{font-size:28px;line-height:1;margin:0;font-weight:800;letter-spacing:0}
 /* Mascota: siempre con una tarjeta de color corrida atrás */
 .mascota{display:block;border-radius:28px;object-fit:cover;background:var(--amarillo);box-shadow:8px 8px 0 var(--negro)}
 
-/* Pantalla del PIN: fondo azul pleno */
-.pantalla-pin{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:calc(28px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));background:var(--azul);color:var(--blanco)}
-.pin-box{width:100%;max-width:340px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
-.pin-box .mascota{width:168px;height:168px;margin-bottom:22px;box-shadow:10px 10px 0 var(--naranja);transform:rotate(-3deg)}
-.marca{font-size:40px;letter-spacing:.5px}
-.pin-box .sub{color:var(--negro);background:var(--amarillo);border-radius:999px;padding:4px 14px;font-weight:600;margin-top:6px}
-.pin-box label{align-self:stretch;text-align:left;font-weight:700;margin:22px 0 2px;color:var(--blanco);font-size:15px}
+/* Pantalla del PIN: la mascota con pochoclos de fondo a toda la pantalla, marca arriba y el PIN abajo */
+.pantalla-pin{min-height:100vh;min-height:100dvh;display:flex;justify-content:center;padding:calc(73px + env(safe-area-inset-top)) 31px calc(57px + env(safe-area-inset-bottom));background:var(--amarillo) url(mascota-pin.jpg) no-repeat center bottom/cover;color:var(--blanco)}
+.pin-box{width:100%;max-width:340px;min-height:100%;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;gap:32px}
+.pin-arriba{display:flex;flex-direction:column;align-items:center;text-align:center}
+.pin-abajo{display:flex;flex-direction:column;align-items:stretch}
+.marca{font-size:42px;font-weight:800;line-height:1;letter-spacing:0;color:var(--negro)}
+.pin-box .sub{margin:14px 0 0;color:var(--blanco);background:var(--azul);border-radius:999px;padding:4px 14px;font-size:14px;font-weight:600;box-shadow:4px 4px 0 #f31260}
+.pin-box label{text-align:left;font-weight:700;margin:0 0 10px;color:var(--blanco);font-size:15px}
 .pin-box input{font-size:26px;text-align:center;letter-spacing:.4em;min-height:60px;border:0;border-radius:999px;background:var(--blanco);color:var(--negro)}
-.pin-error{color:var(--amarillo);min-height:1.5em;margin:2px 0 0;font-size:15px;font-weight:700}
+.pin-error{align-self:center;min-height:23px;margin:10px 0 8px;font-size:15px;font-weight:700;line-height:23px;border-radius:999px}
+.pin-error:not(:empty){padding:0 12px;background:var(--negro);color:var(--amarillo)}
 .pin-box .primary{min-height:60px;font-size:18px;background:var(--negro);border-color:var(--negro);display:flex;align-items:center;justify-content:center;gap:12px}
 .pin-box .primary::after{background:var(--amarillo);color:var(--negro)}
 .pin-box .primary:hover{background:var(--negro);border-color:var(--negro)}
-.pin-box .nota{color:var(--blanco);font-weight:400}
+.pin-box .nota{align-self:center;margin:10px 0 0;padding:2px 12px;border-radius:999px;background:var(--negro);color:var(--blanco);font-size:14px;font-weight:400}
 
 /* Inicio */
 #vHome{display:flex;flex-direction:column;align-items:center;padding-top:22px}
@@ -219,34 +221,35 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
   .card,.seg button,.chips button,.op,.add,.primary{transition:background .15s,color .15s,box-shadow .15s,transform .1s}
 }
 
-/* Nuestra lista: dos botones grandes, uno abajo del otro */
-#vListas{padding-top:18px}
-.listas{gap:20px;max-width:none}
-.listas .op{min-height:168px;padding:22px 76px 22px 24px;justify-content:flex-end}
+/* Nuestra lista: dos mitades de color a todo el ancho, una arriba de la otra */
+.en-listas main{max-width:none;padding:0}
+.en-listas #app{padding-bottom:0}
+#vListas{padding-top:0}
+.listas{gap:0;max-width:none;height:calc(100vh - 74px - env(safe-area-inset-bottom));height:calc(100dvh - 74px - env(safe-area-inset-bottom));min-height:420px}
+.listas .op{flex:1;min-height:0;border-radius:0;box-shadow:none;padding:22px 172px 22px 42px;justify-content:center;overflow:hidden}
+.listas .op.principal{box-shadow:none;border-bottom:2px solid var(--naranja)}
 .listas .op-n{font-size:64px;font-weight:800;letter-spacing:0;line-height:.9;margin-bottom:6px}
-.listas .op-t{font-size:30px}
-.listas .op:nth-child(2){background:var(--amarillo);color:var(--negro);box-shadow:8px 8px 0 var(--negro)}
-.listas .op:nth-child(2)::after{background:var(--negro);color:var(--amarillo)}
-.listas .op::after{top:auto;bottom:22px;margin-top:0}
+.listas .op-t{font-size:42px}
+.listas .op:focus-visible{outline-offset:-8px}
+.listas .op:nth-child(2){background:var(--amarillo);color:var(--negro);box-shadow:none}
+/* La pestaña blanca con la flecha, pegada al borde derecho */
+.listas .op::after{content:"";right:0;top:50%;bottom:auto;width:148px;height:120px;margin-top:-60px;border-radius:60px 0 0 60px;background:var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24' fill='none'%3E%3Cpath d='M2.2 12h23.6M14.5 2.2 24.8 12 14.5 21.8' stroke='%231f3cff' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 39px 50%/28px 24px}
+.listas .op:nth-child(2)::after{background:var(--blanco) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24' fill='none'%3E%3Cpath d='M2.2 12h23.6M14.5 2.2 24.8 12 14.5 21.8' stroke='%230d0d10' stroke-width='4.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat 39px 50%/28px 24px}
+/* La cuadrícula del fondo se ve también sobre los colores y la pestaña */
+.listas .op::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background-image:var(--cuadricula);background-size:32px 32px;background-position:-1px -1px}
 
 @media(prefers-reduced-motion:no-preference){
   /* Cada página entra subiendo un poco */
   main>section:not([hidden]){animation:entra .32s cubic-bezier(.2,.8,.2,1)}
   @keyframes entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-  /* Los dos botones entran uno después del otro, con un rebote suave */
-  .listas .op{animation:sube .5s cubic-bezier(.3,1.4,.5,1) backwards}
-  .listas .op:nth-child(2){animation-delay:.09s}
-  @keyframes sube{from{opacity:0;transform:translateY(28px) rotate(-2deg)}to{opacity:1;transform:none}}
-  /* Al pasar o tocar: se levanta, crece la sombra y la flecha avanza */
-  .listas .op{transition:transform .18s ease,box-shadow .18s ease}
-  .listas .op::after{transition:transform .18s ease}
-  .listas .op:hover{transform:translate(-3px,-3px)}
-  .listas .op.principal:hover{box-shadow:11px 11px 0 var(--naranja)}
-  .listas .op:nth-child(2):hover{box-shadow:11px 11px 0 var(--negro)}
-  .listas .op:hover::after{transform:translateX(5px)}
-  .listas .op:active{transform:translate(3px,3px)}
-  .listas .op.principal:active{box-shadow:4px 4px 0 var(--naranja)}
-  .listas .op:nth-child(2):active{box-shadow:4px 4px 0 var(--negro)}
+  /* Las pestañas con flecha entran una después de la otra, con un rebote suave */
+  .listas .op::after{animation:asoma .5s cubic-bezier(.3,1.4,.5,1) backwards}
+  .listas .op:nth-child(2)::after{animation-delay:.09s}
+  @keyframes asoma{from{transform:translateX(100%)}to{transform:none}}
+  /* Al pasar o tocar: la pestaña se asoma un poco más y la flecha avanza */
+  .listas .op::after{transition:width .18s ease,background-position .18s ease}
+  .listas .op:hover::after{width:162px;background-position:45px 50%}
+  .listas .op:active::after{width:140px}
 }
 
 /* Dónde verla */
@@ -260,3 +263,6 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 .plats img{width:28px;height:28px;border-radius:50%;object-fit:cover}
 .plats li:not(:has(img)){padding-left:12px}
 .fuente{margin:6px 0 0;font-size:11px;color:var(--soft)}
+
+.pochoclos{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
+.pochoclos img{position:absolute;display:block;height:auto;will-change:transform,opacity;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}

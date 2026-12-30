@@ -18,14 +18,17 @@
 <body>
 <div id="pantallaPin" class="pantalla-pin" hidden>
   <form id="pinForm" class="pin-box" autocomplete="off">
-    <img class="mascota" id="pinMascota" src="mascota-saluda.jpg" alt="" width="160" height="160">
-    <h1 class="marca">Pelis y series</h1>
-    <p class="sub" id="pinSub">de Gise y Leo</p>
-    <label for="pin">Ingresá el PIN</label>
-    <input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
-    <p class="pin-error" id="pinError" role="alert"></p>
-    <button class="primary" id="pinBtn">Entrar</button>
-    <p class="nota" id="pinNota" hidden>Vista previa: escribí cualquier número para entrar.</p>
+    <div class="pin-arriba">
+      <h1 class="marca">Pelis y series</h1>
+      <p class="sub" id="pinSub">de Gise y Leo</p>
+    </div>
+    <div class="pin-abajo">
+      <label for="pin">Ingresá el PIN</label>
+      <input id="pin" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go">
+      <p class="pin-error" id="pinError" role="alert"></p>
+      <button class="primary" id="pinBtn">Entrar</button>
+      <p class="nota" id="pinNota" hidden>Vista previa: escribí cualquier número para entrar.</p>
+    </div>
   </form>
 </div>
 
@@ -60,7 +63,7 @@
   <section id="vListas" hidden>
     <nav class="menu listas" aria-label="Nuestra lista">
       <a class="op principal" href="#porver"><span class="op-n" id="nPorVer">0</span><span class="op-t">Por ver</span><span class="op-d">Lo que tienen pendiente</span></a>
-      <a class="op" href="#vistas"><span class="op-n" id="nVistas">0</span><span class="op-t">Vistas</span><span class="op-d">Lo que ya vieron y puntuaron</span></a>
+      <a class="op" href="#vistas"><span class="op-n" id="nVistas">0</span><span class="op-t">Vistas</span><span class="op-d">Lo que ya vieron</span></a>
     </nav>
   </section>
 

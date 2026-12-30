@@ -622,7 +622,7 @@ function ir() {
   $('#vHome').hidden = view !== 'home'; $('#vListas').hidden = view !== 'listas';
   $('#vLista').hidden = view !== 'porver' && view !== 'vistas'; $('#vDescubrir').hidden = view !== 'descubrir';
   $('#btnVolver').hidden = view === 'home';
-  $('.top').hidden = view === 'home'; document.body.classList.toggle('sin-barra', view === 'home');
+  $('.top').hidden = view === 'home'; document.body.classList.toggle('sin-barra', view === 'home'); document.body.classList.toggle('en-listas', view === 'listas');
   $('#btnVolver').setAttribute('aria-label', view === 'porver' || view === 'vistas' ? 'Volver a Nuestra lista' : 'Volver al inicio');
   $('#titulo').textContent = tituloDe(view);
   $('.top').classList.toggle('seccion', view !== 'home');
@@ -637,9 +637,9 @@ $('#btnVolver').addEventListener('click', () => {
   history.replaceState(null, '', location.pathname + location.search + (destino ? '#' + destino : ''));
   ir();
 });
-// La mascota cambia de cara en la pantalla del PIN: saluda, piensa mientras entra, se pone triste si el PIN falla.
-function cara(c) { $('#pinMascota').src = `mascota-${c}.jpg`; }
-$('#pin').addEventListener('input', () => { if ($('#pinMascota').src.includes('triste')) { cara('saluda'); $('#pinError').textContent = ''; } });
+// Estado de la pantalla del PIN: saluda, piensa mientras entra, triste si el PIN falla, festeja al entrar.
+function cara(c) { $('#pantallaPin').dataset.estado = c; }
+$('#pin').addEventListener('input', () => { if ($('#pantallaPin').dataset.estado === 'triste') { cara('saluda'); $('#pinError').textContent = ''; } });
 function mostrarPin(msg = '') {
   $('#app').hidden = true; $('#pantallaPin').hidden = false;
   $('#pinSub').textContent = `de ${nameA()} y ${nameB()}`;
@@ -648,7 +648,36 @@ function mostrarPin(msg = '') {
   $('#pin').value = '';
   setTimeout(() => $('#pin').focus(), 50);
 }
-function mostrarApp() { $('#pantallaPin').hidden = true; $('#app').hidden = false; ir(); load(); }
+// Al entrar bien, los pochoclos saltan del balde del perro (fondo de 832x1248, balde en 416,790).
+new Image().src = 'pochoclo.png';
+function saltanPochoclos() {
+  const p = $('#pantallaPin');
+  if (!p.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  const r = p.getBoundingClientRect(), s = Math.max(r.width / 832, r.height / 1248);
+  const x0 = r.left + (r.width - 832 * s) / 2 + 416 * s, y0 = r.top + r.height - 1248 * s + 790 * s;
+  const capa = document.createElement('div'); capa.className = 'pochoclos'; capa.setAttribute('aria-hidden', 'true');
+  document.body.append(capa);
+  let fin = 0;
+  for (let i = 0; i < 18; i++) {
+    const img = new Image(); img.src = 'pochoclo.png'; img.alt = '';
+    const t = (50 + Math.random() * 40) * s;
+    img.style.width = t + 'px';
+    img.style.left = (x0 + (Math.random() - .5) * 280 * s - t / 2) + 'px';
+    img.style.top = (y0 + Math.random() * 40 * s - t / 2) + 'px';
+    capa.append(img);
+    const dx = (Math.random() - .5) * r.width * .7, dy = -(.28 + Math.random() * .27) * r.height;
+    const giro = (Math.random() - .5) * 540, delay = i * 30, dur = 1000 + Math.random() * 350;
+    fin = Math.max(fin, delay + dur);
+    img.animate([
+      { transform: 'translate(0,0) scale(.5) rotate(0deg)', opacity: 0, easing: 'cubic-bezier(.15,.7,.35,1)' },
+      { offset: .08, opacity: 1 },
+      { offset: .5, transform: `translate(${dx * .6}px,${dy}px) scale(1) rotate(${giro * .5}deg)`, opacity: 1, easing: 'cubic-bezier(.55,0,.85,.4)' },
+      { transform: `translate(${dx}px,${dy * .2}px) scale(1) rotate(${giro}deg)`, opacity: 0 }
+    ], { duration: dur, delay, fill: 'both' });
+  }
+  return new Promise(ok => setTimeout(ok, Math.min(fin, 1400)));
+}
+function mostrarApp() { $$('.pochoclos').forEach(c => c.remove()); $('#pantallaPin').hidden = true; $('#app').hidden = false; ir(); load(); }
 function salir() {
   S.pin = ''; ses.set('');
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
@@ -658,12 +687,13 @@ $('#pinForm').addEventListener('submit', async e => {
   e.preventDefault();
   const v = $('#pin').value.trim();
   if (!v) { $('#pinError').textContent = 'Escribí el PIN.'; return; }
-  if (demo()) { S.pin = v; ses.set(v); mostrarApp(); return; }
+  if (demo()) { S.pin = v; ses.set(v); $('#pinBtn').disabled = true; await saltanPochoclos(); $('#pinBtn').disabled = false; mostrarApp(); return; }
   const b = $('#pinBtn'); b.disabled = true; $('#pinError').textContent = 'Entrando…'; cara('piensa');
   S.pin = v;
   try {
     const c = await call('config'); remote = c.config || {}; store.set('pys.remoto', remote);
-    ses.set(v); mostrarApp();
+    ses.set(v); $('#pinError').textContent = ''; cara('festeja');
+    await saltanPochoclos(); mostrarApp();
   } catch (err) {
     S.pin = '';
     $('#pinError').textContent = /pin/i.test(err.message) ? 'El PIN no es correcto.' : err.message;
