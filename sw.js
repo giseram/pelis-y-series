@@ -1,6 +1,6 @@
 // Guarda los archivos de la app para que abra rápido y funcione sin conexión.
 // Primero intenta la red, así siempre ves la última versión publicada.
-const CACHE = 'pys-v34';
+const CACHE = 'pys-v35';
 const ARCHIVOS = ['./', './index.html', './styles.css', './app.js', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './mascota.jpg', './mascota-saluda.jpg', './mascota-pin.jpg', './pochoclo.png', './mascota-guino.jpg', './mascota-triste.jpg', './mascota-pochoclos.jpg', './mascota-festeja.jpg', './mascota-piensa.jpg'];
 
 self.addEventListener('install', e => {

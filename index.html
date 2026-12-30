@@ -51,10 +51,10 @@
 <main class="wrap">
   <section id="vHome">
     <img class="mascota" src="mascota-guino.jpg" alt="" width="120" height="120">
-    <h1 class="hola">¿Qué hacemos hoy?</h1>
+    <h1 class="hola">¿Qué vemos hoy?</h1>
     <nav class="menu" aria-label="Secciones">
-      <a class="op principal" href="#descubrir"><span class="op-t">Descubrir</span><span class="op-d">Qué ver según lo que les gusta</span></a>
-      <a class="op" href="#lista"><span class="op-t">Nuestra lista</span><span class="op-d">Lo que tienen por ver y lo que ya vieron</span></a>
+      <a class="op principal" href="#descubrir"><span class="op-t">Descubrir</span><span class="op-d">Qué ver según lo que nos gusta</span></a>
+      <a class="op" href="#lista"><span class="op-t">Nuestra lista</span><span class="op-d">Lo que tenemos por ver y lo que ya vimos</span></a>
       <button type="button" class="op" id="btnAlta"><span class="op-t">Agregar</span><span class="op-d">Sumar una peli o serie</span></button>
     </nav>
     <button type="button" class="link ajustes-link" data-open="ajustes">Ajustes</button>
@@ -62,8 +62,8 @@
 
   <section id="vListas" hidden>
     <nav class="menu listas" aria-label="Nuestra lista">
-      <a class="op principal" href="#porver"><span class="op-n" id="nPorVer">0</span><span class="op-t">Por ver</span><span class="op-d">Lo que tienen pendiente</span></a>
-      <a class="op" href="#vistas"><span class="op-n" id="nVistas">0</span><span class="op-t">Vistas</span><span class="op-d">Lo que ya vieron</span></a>
+      <a class="op principal" href="#porver"><span class="op-n" id="nPorVer">0</span><span class="op-t">Por ver</span><span class="op-d">Lo que tenemos pendiente</span></a>
+      <a class="op" href="#vistas"><span class="op-n" id="nVistas">0</span><span class="op-t">Vistas</span><span class="op-d">Lo que ya vimos</span></a>
     </nav>
   </section>
 
@@ -98,7 +98,7 @@
       <button data-tipo="Película" aria-pressed="true">Películas</button>
       <button data-tipo="Serie" aria-pressed="false">Series</button>
     </div>
-    <h2 class="h">Para ustedes</h2>
+    <h2 class="h">Para nosotros</h2>
     <p class="nota" id="dRecNota"></p>
     <ul class="lista" id="dRec"></ul>
 
@@ -119,7 +119,7 @@
     <p class="nota" id="dNota"></p>
     <ul class="lista" id="dTop"></ul>
 
-    <h3 class="h3" id="dMineTit">Las que más les gustaron</h3>
+    <h3 class="h3" id="dMineTit">Las que más nos gustaron</h3>
     <ul class="lista" id="dMine"></ul>
   </section>
 </main>
@@ -127,7 +127,7 @@
 </div>
 
 <p class="vh" id="aviso" role="status"></p>
-<div class="toast" id="toast" aria-hidden="true" hidden><img id="toastImg" src="mascota-festeja.jpg" alt="" width="40" height="40" hidden><span id="toastTxt"></span></div>
+<div class="toast" id="toast" aria-hidden="true" hidden><img id="toastImg" src="mascota-festeja.jpg" alt="" width="40" height="40" hidden><svg class="toast-check" id="toastCheck" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" hidden><circle cx="12" cy="12" r="12" fill="#F7D046"/><path d="M6.5 12.5l3.6 3.6 7.4-7.6" fill="none" stroke="#0E0E10" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="toastTxt"></span></div>
 
 <dialog id="ficha" aria-label="Ficha">
   <form method="dialog" class="sheet" id="fichaForm">

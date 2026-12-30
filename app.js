@@ -85,8 +85,30 @@ D.genero = 'Ciencia ficción'; // Siempre arranca en Ciencia ficción, aunque la
 let view = 'home';
 let cargando = false;
 
+// Al agregar un título, unos pochoclos saltan desde el perro del aviso.
+function pochoclosToast(t) {
+  if (!t.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = t.getBoundingClientRect(), x0 = r.left + 28, y0 = r.top + r.height / 2;
+  const capa = document.createElement('div'); capa.className = 'pochoclos'; capa.setAttribute('aria-hidden', 'true');
+  document.body.append(capa);
+  for (let i = 0; i < 9; i++) {
+    const img = new Image(); img.src = 'pochoclo.png'; img.alt = '';
+    const s = 18 + Math.random() * 12; img.style.width = s + 'px';
+    img.style.left = (x0 - s / 2 + (Math.random() - .5) * 20) + 'px'; img.style.top = (y0 - s / 2) + 'px';
+    capa.append(img);
+    const dx = (Math.random() - .25) * r.width * .6, dy = -(45 + Math.random() * 55), g = (Math.random() - .5) * 400, dur = 850 + Math.random() * 300;
+    img.animate([
+      { transform: 'translate(0,0) scale(.4) rotate(0deg)', opacity: 0, easing: 'cubic-bezier(.15,.7,.35,1)' },
+      { offset: .1, opacity: 1 },
+      { offset: .5, transform: `translate(${dx * .6}px,${dy}px) scale(1) rotate(${g * .5}deg)`, opacity: 1, easing: 'cubic-bezier(.55,0,.85,.4)' },
+      { transform: `translate(${dx}px,${dy * .1}px) scale(1) rotate(${g}deg)`, opacity: 0 }
+    ], { duration: dur, delay: i * 40, fill: 'both' });
+  }
+  setTimeout(() => capa.remove(), 1700);
+}
 let toastT;
-function toast(m, festeja = false) { const t = $('#toast'); $('#toastTxt').textContent = m; $('#aviso').textContent = ''; setTimeout(() => { $('#aviso').textContent = m; }, 60); $('#toastImg').hidden = !festeja; t.classList.toggle('con-img', festeja); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800); }
+// festeja = se agregó un título: lleva el perro y un check, y el lector de pantalla dice "Agregada".
+function toast(m, festeja = false) { const t = $('#toast'); $('#toastTxt').textContent = m; $('#aviso').textContent = ''; setTimeout(() => { $('#aviso').textContent = festeja ? `Agregada: ${m}` : m; }, 60); $('#toastImg').hidden = !festeja; $('#toastCheck').hidden = !festeja; t.classList.toggle('con-img', festeja); t.hidden = false; if (festeja) pochoclosToast(t); clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2800); }
 function setSync(m) { $('#sync').textContent = m; }
 
 /* ---------- Planilla (Apps Script) ---------- */
@@ -175,7 +197,7 @@ async function addFromTmdb(mt, id, estado) {
   if (items.some(x => x.tmdb_id === mt + ':' + id)) { toast('Ya está en la lista'); return null; }
   const it = await fromTmdb(mt, id, estado);
   items.unshift(it); persist('save', { item: it }); render();
-  toast(`Agregada: ${it.titulo}`, true);
+  toast(it.titulo, true);
   return it;
 }
 
@@ -209,7 +231,7 @@ async function dondeVer(ref) {
 }
 // Texto corto para la tarjeta: lo que eligieron ustedes primero, si no, lo que dice TMDB.
 function dondeTexto(it) {
-  if (it.plataforma) return (it.estado === 'visto' ? 'La vieron en ' : 'En ') + it.plataforma;
+  if (it.plataforma) return (it.estado === 'visto' ? 'La vimos en ' : 'En ') + it.plataforma;
   const ref = tmdbRef(it), c = ref && dondeGuardado(ref);
   if (c && c.s.length) return 'En ' + c.s.slice(0, 2).map(x => x.n).join(', ') + (c.s.length > 2 ? ` y ${c.s.length - 2} más` : '');
   if (c && c.a.length) return 'Para alquilar o comprar';
@@ -301,7 +323,7 @@ function render() {
     : items.length ? ['triste', 'No hay nada con estos filtros.']
     : ['', 'Todavía no anotaron nada. Volvé al inicio y tocá Agregar para empezar.'];
   vacio.innerHTML = `<img class="mascota chica" src="mascota${img ? '-' + img : ''}.jpg" alt="" width="96" height="96"><span>${txt}</span>`;
-  if (view === 'descubrir') renderDescubrir();
+  if (view === 'descubrir' && !agregandoEnDescubrir) renderDescubrir();
 }
 
 /* ---------- Ficha ---------- */
@@ -316,7 +338,7 @@ function openFicha(id, pedirPuntaje = false) {
   const imdbLink = /^tt\d+$/.test(it.imdb_id || '') ? `<a href="https://www.imdb.com/title/${it.imdb_id}/" target="_blank" rel="noopener">Ver en IMDb</a>` : '';
   $('#fichaBody').innerHTML = `
     <div class="fhead">${poster(it, 'poster big')}<div><h2>${esc(it.titulo)}</h2><p class="m">${meta}</p><p class="sc">${puntajeExterno(it)}</p>${imdbLink}</div></div>
-    ${pedirPuntaje ? `<p class="pedir">Ya la vieron: pónganle su puntaje.</p>` : ''}
+    ${pedirPuntaje ? `<p class="pedir">Ya la vimos: pongámosle puntaje.</p>` : ''}
     ${tmdbRef(it) && tmdbKey() ? `<section class="donde-ver" aria-labelledby="dvTit"><h3 id="dvTit">Dónde verla</h3><div id="dvBody">${dondeGuardado(tmdbRef(it)) ? dondeFicha(dondeGuardado(tmdbRef(it))) : '<p class="nota">Buscando…</p>'}</div></section>` : ''}
     <div class="seg" id="fEstado" role="group" aria-label="Estado">${Object.keys(ESTADO).map(e => `<button type="button" data-estado="${e}" aria-pressed="${it.estado === e}">${ESTADO[e]}</button>`).join('')}</div>
     ${['a', 'b'].map(k => `<div class="rate"><span>Puntaje de ${esc(k === 'a' ? nameA() : nameB())}</span><div class="nums" role="group" aria-label="Puntaje de ${esc(k === 'a' ? nameA() : nameB())}">${Array.from({ length: 10 }, (_, i) => i + 1).map(n => `<button type="button" data-k="${k}" data-n="${n}" aria-pressed="${num(it['puntaje_' + k]) === n}" aria-label="${n} de 10">${n}</button>`).join('')}</div></div>`).join('')}
@@ -409,7 +431,7 @@ $('#manualForm').addEventListener('submit', e => {
   const it = { id: uid(), titulo, tipo: $('#mTipo').value, generos: [...mGen].join(', '), anio: $('#mAnio').value.replace(/\D/g, '').slice(0, 4), estado: altaEstado, puntaje_a: '', puntaje_b: '', notas: '', plataforma: '', imdb: '', tmdb: '', tmdb_id: '', imdb_id: '', poster: '', agregado: hoy(), visto_el: altaEstado === 'visto' ? hoy() : '' };
   items.unshift(it); persist('save', { item: it });
   e.target.reset(); mGen.clear(); $$('#mGeneros button').forEach(b => b.setAttribute('aria-pressed', 'false'));
-  $('#alta').close(); render(); toast(`Agregada: ${titulo}`, true);
+  $('#alta').close(); render(); toast(titulo, true);
   if (it.estado === 'visto') openFicha(it.id, true);
 });
 
@@ -449,7 +471,7 @@ function renderDescubrir() {
   $('#dGustos').textContent = '';
   const plural = D.tipo === 'Serie' ? 'series' : 'películas';
   $('#dTopTit').textContent = `Mejor puntuadas de ${D.genero.toLowerCase()}`;
-  $('#dMineTit').textContent = `Las de ${D.genero.toLowerCase()} que más les gustaron`;
+  $('#dMineTit').textContent = `Las de ${D.genero.toLowerCase()} que más nos gustaron`;
   const mine = items.filter(i => i.tipo === D.tipo && gens(i).includes(D.genero) && prom(i) != null).sort((a, b) => prom(b) - prom(a)).slice(0, 5);
   $('#dMine').innerHTML = mine.length ? mine.map(card).join('') : `<li class="nota">Todavía no puntuaron ${plural} de ${esc(D.genero.toLowerCase())}.</li>`;
   cargarRecs();
@@ -460,7 +482,7 @@ function recCard(x, mt) {
   const it = { titulo: x.titulo, poster: x.poster };
   const sc = x.nota != null ? `<span class="sc"><span class="imdb">TMDB ${fmt(x.nota)}</span>${mt ? `<span class="imdb" data-imdb="${x.id}"></span>` : ''}</span>` : '';
   const btn = mt ? `<button class="add" data-mt="${mt}" data-tid="${x.id}" ${ya ? 'disabled' : ''}>${ya ? 'En la lista' : '+ Por ver'}</button>` : '';
-  return `<li><div class="card">${poster(it)}<span class="info"><span class="t">${esc(x.titulo)}</span><span class="m">${esc(x.anio || '')}</span><span class="porque">Porque les gustó ${esc(x.porque)}</span>${mt ? dondeSpan({ tmdb_id: mt + ':' + x.id }) : ''}${sc}</span>${btn}</div></li>`;
+  return `<li><div class="card">${poster(it)}<span class="info"><span class="t">${esc(x.titulo)}</span><span class="m">${esc(x.anio || '')}</span><span class="porque">Porque nos gustó ${esc(x.porque)}</span>${mt ? dondeSpan({ tmdb_id: mt + ':' + x.id }) : ''}${sc}</span>${btn}</div></li>`;
 }
 // Recomendaciones de TMDB a partir de lo que mejor puntuaron, sin lo que ya está en la lista.
 async function cargarRecs() {
@@ -475,7 +497,7 @@ async function cargarRecs() {
   if (!tmdbKey()) { recKey = ''; ul.innerHTML = ''; nota.textContent = 'Con la clave de TMDB, acá aparecen recomendaciones armadas con lo que mejor puntuaron.'; return; }
   const semillas = items.filter(i => i.tipo === D.tipo && prom(i) != null && prom(i) >= 7.5 && /^(movie|tv):\d+$/.test(i.tmdb_id || ''))
     .sort((a, b) => prom(b) - prom(a)).slice(0, 6);
-  if (!semillas.length) { recKey = ''; ul.innerHTML = ''; nota.textContent = `Cuando puntúen con 7,5 o más alguna de las ${plural} que agregaron desde la búsqueda, acá les recomiendo parecidas.`; return; }
+  if (!semillas.length) { recKey = ''; ul.innerHTML = ''; nota.textContent = `Cuando puntuemos con 7,5 o más alguna de las ${plural} que agregamos desde la búsqueda, acá aparecen parecidas.`; return; }
   const key = D.tipo + '|' + semillas.map(i => i.tmdb_id + '=' + prom(i)).join(',') + '|' + items.length;
   if (key === recKey) return;
   recKey = key;
@@ -560,8 +582,14 @@ $('#dGeneros').addEventListener('click', e => { const b = e.target.closest('butt
 const alAgregar = async e => {
   const b = e.target.closest('.add'); if (!b || b.disabled) return;
   b.disabled = true; b.textContent = '…';
-  try { await addFromTmdb(b.dataset.mt, b.dataset.tid, 'por ver'); b.textContent = 'En la lista'; }
+  agregandoEnDescubrir = true;
+  try {
+    await addFromTmdb(b.dataset.mt, b.dataset.tid, 'por ver');
+    // Si el mismo título aparece en otra lista de Descubrir, también queda marcado.
+    $$(`#vDescubrir .add[data-mt="${b.dataset.mt}"][data-tid="${b.dataset.tid}"]`).forEach(x => { x.disabled = true; x.textContent = 'En la lista'; });
+  }
   catch (err) { toast(err.message); b.disabled = false; b.textContent = '+ Por ver'; }
+  finally { agregandoEnDescubrir = false; }
 };
 $('#dTop').addEventListener('click', alAgregar);
 $('#dRec').addEventListener('click', alAgregar);
@@ -630,6 +658,8 @@ function ir() {
   if (view === 'descubrir') renderDescubrir();
   scrollTo(0, 0);
 }
+// Al agregar desde Descubrir no se vuelve a dibujar la pantalla, para que no salte y no pierdan dónde estaban.
+var agregandoEnDescubrir = false;
 addEventListener('hashchange', ir);
 $('#btnVolver').addEventListener('click', () => {
   if (llegoDesde[view]) { history.back(); return; }
@@ -650,11 +680,14 @@ function mostrarPin(msg = '') {
 }
 // Al entrar bien, los pochoclos saltan del balde del perro (fondo de 832x1248, balde en 416,790).
 new Image().src = 'pochoclo.png';
-function saltanPochoclos() {
+// En el celu primero se cierra el teclado (si no, tapa el balde) y se espera a que la pantalla se acomode.
+async function saltanPochoclos() {
   const p = $('#pantallaPin');
-  if (!p.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve();
+  if (!p.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (document.activeElement && document.activeElement.matches('input')) { document.activeElement.blur(); await new Promise(ok => setTimeout(ok, 350)); }
   const r = p.getBoundingClientRect(), s = Math.max(r.width / 832, r.height / 1248);
-  const x0 = r.left + (r.width - 832 * s) / 2 + 416 * s, y0 = r.top + r.height - 1248 * s + 790 * s;
+  const vh = window.visualViewport ? visualViewport.height : innerHeight;
+  const x0 = r.left + (r.width - 832 * s) / 2 + 416 * s, y0 = Math.min(r.top + r.height - 1248 * s + 790 * s, vh * .78);
   const capa = document.createElement('div'); capa.className = 'pochoclos'; capa.setAttribute('aria-hidden', 'true');
   document.body.append(capa);
   let fin = 0;
@@ -665,7 +698,7 @@ function saltanPochoclos() {
     img.style.left = (x0 + (Math.random() - .5) * 280 * s - t / 2) + 'px';
     img.style.top = (y0 + Math.random() * 40 * s - t / 2) + 'px';
     capa.append(img);
-    const dx = (Math.random() - .5) * r.width * .7, dy = -(.28 + Math.random() * .27) * r.height;
+    const dx = (Math.random() - .5) * r.width * .7, dy = -(.3 + Math.random() * .27) * vh;
     const giro = (Math.random() - .5) * 540, delay = i * 30, dur = 1000 + Math.random() * 350;
     fin = Math.max(fin, delay + dur);
     img.animate([
@@ -675,7 +708,7 @@ function saltanPochoclos() {
       { transform: `translate(${dx}px,${dy * .2}px) scale(1) rotate(${giro}deg)`, opacity: 0 }
     ], { duration: dur, delay, fill: 'both' });
   }
-  return new Promise(ok => setTimeout(ok, Math.min(fin, 1400)));
+  await new Promise(ok => setTimeout(ok, Math.min(fin, 1400)));
 }
 function mostrarApp() { $$('.pochoclos').forEach(c => c.remove()); $('#pantallaPin').hidden = true; $('#app').hidden = false; ir(); load(); }
 function salir() {
