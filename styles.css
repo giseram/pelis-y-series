@@ -268,3 +268,19 @@ summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:
 
 .pochoclos{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden}
 .pochoclos img{position:absolute;display:block;height:auto;will-change:transform,opacity;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+
+/* "Para nosotros" en carrusel */
+.rec-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.flechas{display:flex;gap:8px;margin:0 0 12px}
+.flechas[hidden]{display:none}
+.flecha{width:40px;height:40px;border-radius:50%;border:0;background:var(--negro);color:var(--blanco);display:grid;place-items:center;padding:0}
+.flecha:disabled{opacity:.3}
+.lista.carrusel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;padding:2px 2px 10px;margin:0 -2px}
+.carrusel::-webkit-scrollbar{display:none}
+.carrusel>li{flex:0 0 86%;max-width:420px;scroll-snap-align:start;display:flex}
+.carrusel>li>.card{height:100%}
+.ver-mas{display:block;margin:6px auto 0;min-height:44px;padding:8px 24px;border:2px solid var(--negro);background:var(--blanco);color:var(--negro);border-radius:999px;font-weight:700;font-size:15px}
+.ver-mas[hidden]{display:none}
+
+/* "Ver más" de los géneros */
+.chips button.mas-generos{border-style:dashed;font-weight:700}

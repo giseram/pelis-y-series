@@ -46,12 +46,24 @@ const SAMPLE_RECS = {
     { titulo: 'El secreto de sus ojos', anio: '2009', porque: 'Relatos salvajes' },
     { titulo: 'La llegada', anio: '2016', porque: 'Duna: Parte Dos' },
     { titulo: 'Blade Runner 2049', anio: '2017', porque: 'Duna: Parte Dos' },
-    { titulo: 'Parasite', anio: '2019', porque: 'Relatos salvajes' }
+    { titulo: 'Parasite', anio: '2019', porque: 'Relatos salvajes' },
+    { titulo: 'Interestelar', anio: '2014', porque: 'Duna: Parte Dos' },
+    { titulo: 'Nueve reinas', anio: '2000', porque: 'Relatos salvajes' },
+    { titulo: 'El origen', anio: '2010', porque: 'Duna: Parte Dos' },
+    { titulo: 'Whiplash', anio: '2014', porque: 'Relatos salvajes' },
+    { titulo: 'Ex Machina', anio: '2014', porque: 'Duna: Parte Dos' },
+    { titulo: 'El ciudadano ilustre', anio: '2016', porque: 'Relatos salvajes' }
   ],
   'Serie': [
     { titulo: 'Dark', anio: '2017', porque: 'El Eternauta' },
     { titulo: 'Black Mirror', anio: '2011', porque: 'El Eternauta' },
-    { titulo: 'El reino', anio: '2021', porque: 'El Eternauta' }
+    { titulo: 'El reino', anio: '2021', porque: 'El Eternauta' },
+    { titulo: 'Severance', anio: '2022', porque: 'El Eternauta' },
+    { titulo: 'Chernobyl', anio: '2019', porque: 'El Eternauta' },
+    { titulo: 'The Last of Us', anio: '2023', porque: 'El Eternauta' },
+    { titulo: '1899', anio: '2022', porque: 'El Eternauta' },
+    { titulo: 'El marginal', anio: '2016', porque: 'El Eternauta' },
+    { titulo: 'Stranger Things', anio: '2016', porque: 'El Eternauta' }
   ]
 };
 
@@ -454,6 +466,59 @@ $('#azarBody').addEventListener('click', e => { const c = e.target.closest('.car
 
 /* ---------- Descubrir ---------- */
 let dSeq = 0, rSeq = 0, recKey = '';
+let generosAbiertos = false;
+// "Para nosotros" va en un carrusel de a 5. Cada visita a Descubrir arranca en otras 5 y "Ver más" suma las siguientes.
+const REC_PASO = 5;
+let recPool = [], recMt = '', recLista = [], recInicio = 0, recMostradas = 0, nuevaVisitaDescubrir = false;
+const recVistas = store.get('pys.recVistas', {});
+function recOrden() { return [...recLista.slice(recInicio), ...recLista.slice(0, recInicio)]; }
+function guardarAvanceRecs() {
+  recVistas[D.tipo] = recLista.length ? (recInicio + recMostradas) % recLista.length : 0;
+  store.set('pys.recVistas', recVistas);
+}
+function empezarRecs() {
+  nuevaVisitaDescubrir = false;
+  const enLista = new Set(items.map(i => i.tmdb_id).filter(Boolean));
+  recLista = recPool.filter(x => !recMt || !enLista.has(recMt + ':' + x.id));
+  recInicio = recLista.length ? (recVistas[D.tipo] || 0) % recLista.length : 0;
+  recMostradas = Math.min(REC_PASO, recLista.length);
+  guardarAvanceRecs();
+  const ul = $('#dRec');
+  ul.innerHTML = recOrden().slice(0, recMostradas).map(x => recCard(x, recMt)).join('');
+  ul.scrollLeft = 0;
+  completarRecs(recOrden().slice(0, recMostradas));
+}
+function completarRecs(nuevas) {
+  const ul = $('#dRec');
+  $('#dRecMas').hidden = recMostradas >= recLista.length;
+  $('#recFlechas').hidden = recMostradas < 2;
+  flechasRecs();
+  if (!recMt) return;
+  ponerDonde(ul);
+  const seq = rSeq;
+  if (omdbKey()) ponerImdb(nuevas, recMt, ul, () => seq === rSeq);
+}
+function flechasRecs() {
+  const ul = $('#dRec');
+  $('#recAnt').disabled = ul.scrollLeft < 8;
+  $('#recSig').disabled = ul.scrollLeft + ul.clientWidth >= ul.scrollWidth - 8;
+}
+function pasoRecs() { const li = $('#dRec li'); return li ? li.getBoundingClientRect().width + 12 : 300; }
+$('#recAnt').addEventListener('click', () => $('#dRec').scrollBy({ left: -pasoRecs(), behavior: 'smooth' }));
+$('#recSig').addEventListener('click', () => $('#dRec').scrollBy({ left: pasoRecs(), behavior: 'smooth' }));
+$('#dRec').addEventListener('scroll', flechasRecs, { passive: true });
+$('#dRecMas').addEventListener('click', () => {
+  const antes = recMostradas;
+  recMostradas = Math.min(recMostradas + REC_PASO, recLista.length);
+  guardarAvanceRecs();
+  const nuevas = recOrden().slice(antes, recMostradas);
+  const ul = $('#dRec');
+  ul.insertAdjacentHTML('beforeend', nuevas.map(x => recCard(x, recMt)).join(''));
+  completarRecs(nuevas);
+  // Lleva el carrusel a la primera nueva, sin mover la página.
+  const li = ul.children[antes];
+  if (li) ul.scrollTo({ left: li.offsetLeft - ul.offsetLeft, behavior: 'smooth' });
+});
 // Qué géneros les gustan más: promedio de sus puntajes por género (mínimo un título puntuado).
 function gustos(tipo) {
   const acc = {};
@@ -467,7 +532,11 @@ function renderDescubrir() {
   // Orden elegido por Gise; el corazón va solo en Ciencia ficción. Después, el resto en orden alfabético.
   const fav = ['Ciencia ficción'];
   const orden = [...GEN_PRIMERO, ...GENEROS.filter(g => !GEN_PRIMERO.includes(g))];
-  $('#dGeneros').innerHTML = orden.map(g => `<button type="button" data-g="${esc(g)}" aria-pressed="${g === D.genero}">${esc(g)}${fav.includes(g) ? '<span class="fav" aria-hidden="true">♥</span><span class="vh"> (favorito)</span>' : ''}</button>`).join('');
+  // Hasta Crimen a la vista; el resto aparece con "Ver más" (o si el género elegido está entre esos).
+  const corte = orden.indexOf('Crimen') + 1;
+  const abiertos = generosAbiertos || orden.indexOf(D.genero) >= corte;
+  $('#dGeneros').innerHTML = orden.map((g, i) => `<button type="button" data-g="${esc(g)}" aria-pressed="${g === D.genero}"${!abiertos && i >= corte ? ' hidden' : ''}>${esc(g)}${fav.includes(g) ? '<span class="fav" aria-hidden="true">♥</span><span class="vh"> (favorito)</span>' : ''}</button>`).join('')
+    + (abiertos ? '' : '<button type="button" class="mas-generos" id="dGenMas">Ver más</button>');
   $('#dGustos').textContent = '';
   const plural = D.tipo === 'Serie' ? 'series' : 'películas';
   $('#dTopTit').textContent = `Mejor puntuadas de ${D.genero.toLowerCase()}`;
@@ -489,20 +558,23 @@ async function cargarRecs() {
   const nota = $('#dRecNota'), ul = $('#dRec');
   const plural = D.tipo === 'Serie' ? 'series' : 'películas';
   if (demo() && !tmdbKey()) {
-    recKey = '';
     nota.textContent = 'Así se ven las recomendaciones (son de ejemplo).';
-    ul.innerHTML = (SAMPLE_RECS[D.tipo] || []).map(x => recCard(x, '')).join('');
+    const k = 'demo|' + D.tipo;
+    if (k === recKey && !nuevaVisitaDescubrir) return;
+    recKey = k; recPool = SAMPLE_RECS[D.tipo] || []; recMt = '';
+    empezarRecs();
     return;
   }
-  if (!tmdbKey()) { recKey = ''; ul.innerHTML = ''; nota.textContent = 'Con la clave de TMDB, acá aparecen recomendaciones armadas con lo que mejor puntuaron.'; return; }
+  if (!tmdbKey()) { recKey = ''; ul.innerHTML = ''; $('#dRecMas').hidden = true; $('#recFlechas').hidden = true; nota.textContent = 'Con la clave de TMDB, acá aparecen recomendaciones armadas con lo que mejor puntuaron.'; return; }
   const semillas = items.filter(i => i.tipo === D.tipo && prom(i) != null && prom(i) >= 7.5 && /^(movie|tv):\d+$/.test(i.tmdb_id || ''))
     .sort((a, b) => prom(b) - prom(a)).slice(0, 6);
-  if (!semillas.length) { recKey = ''; ul.innerHTML = ''; nota.textContent = `Cuando puntuemos con 7,5 o más alguna de las ${plural} que agregamos desde la búsqueda, acá aparecen parecidas.`; return; }
-  const key = D.tipo + '|' + semillas.map(i => i.tmdb_id + '=' + prom(i)).join(',') + '|' + items.length;
-  if (key === recKey) return;
+  if (!semillas.length) { recKey = ''; ul.innerHTML = ''; $('#dRecMas').hidden = true; $('#recFlechas').hidden = true; nota.textContent = `Cuando puntuemos con 7,5 o más alguna de las ${plural} que agregamos desde la búsqueda, acá aparecen parecidas.`; return; }
+  // Lo que ya agregaron se saca al empezar cada visita, así que agregar uno no vuelve a buscar ni mueve el carrusel.
+  const key = D.tipo + '|' + semillas.map(i => i.tmdb_id + '=' + prom(i)).join(',');
+  if (key === recKey) { if (nuevaVisitaDescubrir) empezarRecs(); return; }
   recKey = key;
   const seq = ++rSeq;
-  nota.textContent = 'Buscando…'; ul.innerHTML = '';
+  nota.textContent = 'Buscando…'; ul.innerHTML = ''; $('#dRecMas').hidden = true; $('#recFlechas').hidden = true;
   const mt = D.tipo === 'Serie' ? 'tv' : 'movie';
   const enLista = new Set(items.map(i => i.tmdb_id).filter(Boolean));
   const pool = {};
@@ -520,11 +592,10 @@ async function cargarRecs() {
       });
     }));
     if (seq !== rSeq) return;
-    const res = Object.values(pool).sort((a, b) => b.puntos - a.puntos).slice(0, 12);
+    const res = Object.values(pool).sort((a, b) => b.puntos - a.puntos).slice(0, 40);
     nota.textContent = res.length ? `Parecidas a las ${plural} que mejor puntuaron.` : 'No encontré recomendaciones nuevas por ahora.';
-    ul.innerHTML = res.map(x => recCard(x, mt)).join('');
-    ponerDonde(ul);
-    if (omdbKey()) ponerImdb(res, mt, ul, () => seq === rSeq);
+    recPool = res; recMt = mt;
+    empezarRecs();
   } catch (e) { if (seq === rSeq) { nota.textContent = e.message; recKey = ''; } }
 }
 // Trae el puntaje de IMDb de a 4 por vez, para no saturar la clave gratuita de OMDb.
@@ -578,7 +649,16 @@ async function cargarTop() {
 }
 $('#dTipo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.tipo = b.dataset.tipo; store.set('pys.descubrir', D); $('#titulo').textContent = tituloDe('descubrir'); renderDescubrir(); });
 $('#dDecada').addEventListener('change', e => { D.decada = e.target.value; store.set('pys.descubrir', D); renderDescubrir(); });
-$('#dGeneros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; D.genero = b.dataset.g; store.set('pys.descubrir', D); renderDescubrir(); });
+$('#dGeneros').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'dGenMas') {
+    generosAbiertos = true;
+    const prim = $('#dGeneros button[hidden]');
+    $$('#dGeneros button[hidden]').forEach(x => { x.hidden = false; });
+    b.remove();
+    if (prim) prim.focus();
+    return;
+  }
+  D.genero = b.dataset.g; store.set('pys.descubrir', D); renderDescubrir(); });
 const alAgregar = async e => {
   const b = e.target.closest('.add'); if (!b || b.disabled) return;
   b.disabled = true; b.textContent = '…';
@@ -655,7 +735,7 @@ function ir() {
   $('#titulo').textContent = tituloDe(view);
   $('.top').classList.toggle('seccion', view !== 'home');
   $('#sub').textContent = SUBTITULOS[view] || ''; $('#sub').hidden = !SUBTITULOS[view];
-  if (view === 'descubrir') renderDescubrir();
+  if (view === 'descubrir') { nuevaVisitaDescubrir = true; generosAbiertos = false; renderDescubrir(); }
   scrollTo(0, 0);
 }
 // Al agregar desde Descubrir no se vuelve a dibujar la pantalla, para que no salte y no pierdan dónde estaban.

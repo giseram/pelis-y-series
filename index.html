@@ -98,9 +98,16 @@
       <button data-tipo="Película" aria-pressed="true">Películas</button>
       <button data-tipo="Serie" aria-pressed="false">Series</button>
     </div>
-    <h2 class="h">Para nosotros</h2>
+    <div class="rec-cab">
+      <h2 class="h">Para nosotros</h2>
+      <div class="flechas" id="recFlechas" hidden>
+        <button type="button" class="flecha" id="recAnt" aria-label="Ver las anteriores" aria-controls="dRec"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button type="button" class="flecha" id="recSig" aria-label="Ver las siguientes" aria-controls="dRec"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </div>
     <p class="nota" id="dRecNota"></p>
-    <ul class="lista" id="dRec"></ul>
+    <ul class="lista carrusel" id="dRec" aria-label="Recomendaciones para nosotros"></ul>
+    <button type="button" class="ver-mas" id="dRecMas" hidden>Ver más</button>
 
     <h2 class="h">Por género</h2>
     <div class="filtros">
